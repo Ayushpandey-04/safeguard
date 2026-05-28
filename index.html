@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeGuard — Women's Safety App</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#e53935" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SafeGuard" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ========== MAIN APP (what you see normally) ========== -->
+  <div id="main-app">
+
+    <!-- Top bar -->
+    <div class="top-bar">
+      <div>
+        <span class="app-title">SafeGuard</span>
+        <span class="app-subtitle">Women's Safety System</span>
+      </div>
+      <button class="icon-btn" onclick="showPage('contacts-page')" title="Emergency Contacts">👥</button>
+    </div>
+    <div class="status-bar">
+      <div class="status-dot"></div>
+      PROTECTION ACTIVE
+    </div>
+
+    <!-- SOS Button (the BIG red button) -->
+    <div class="sos-section">
+      <button id="sos-btn" onclick="startSOS()">
+        SOS
+        <span class="sos-subtitle">Press &amp; Hold for Help</span>
+      </button>
+    </div>
+
+    <!-- Quick action buttons -->
+    <div class="quick-actions">
+      <button class="action-btn call-btn" onclick="callEmergency('tel:112')">
+        <span class="action-icon">📞</span>
+        Call 112
+      </button>
+      <button class="action-btn timer-btn" onclick="showPage('timer-page')">
+        <span class="action-icon">⏱</span>
+        Safe Walk
+      </button>
+      <button class="action-btn fake-btn" onclick="showPage('fake-call-page')">
+        <span class="action-icon">📱</span>
+        Fake Call
+      </button>
+    </div>
+
+    <!-- Emergency numbers grid -->
+    <div class="numbers-section">
+      <div class="section-header">
+        <span class="section-title">Emergency Numbers</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="numbers-grid">
+        <button class="num-btn" onclick="callEmergency('tel:112')">
+          <span class="num">112</span>
+          <span class="num-label">Emergency</span>
+        </button>
+        <button class="num-btn" onclick="callEmergency('tel:100')">
+          <span class="num">100</span>
+          <span class="num-label">Police</span>
+        </button>
+        <button class="num-btn" onclick="callEmergency('tel:108')">
+          <span class="num">108</span>
+          <span class="num-label">Ambulance</span>
+        </button>
+        <button class="num-btn" onclick="callEmergency('tel:1091')">
+          <span class="num">1091</span>
+          <span class="num-label">Women Helpline</span>
+        </button>
+        <button class="num-btn" onclick="callEmergency('tel:181')">
+          <span class="num">181</span>
+          <span class="num-label">Bengaluru Women</span>
+        </button>
+        <button class="num-btn" onclick="showPage('tips-page')">
+          <span class="num">📋</span>
+          <span class="num-label">Safety Tips</span>
+        </button>
+      </div>
+    </div>
+
+  </div><!-- end main-app -->
+
+
+  <!-- ========== COUNTDOWN OVERLAY (shows after SOS pressed) ========== -->
+  <div id="countdown-overlay" class="hidden">
+    <div class="countdown-box">
+      <p class="countdown-title">⚠️ SOS Activating in...</p>
+      <div id="countdown-number">10</div>
+      <p class="countdown-sub">Alerts will be sent automatically</p>
+      <button class="cancel-btn" onclick="cancelSOS()">CANCEL — I'm Safe</button>
+    </div>
+  </div>
+
+
+  <!-- ========== CONTACTS PAGE ========== -->
+  <div id="contacts-page" class="page hidden">
+    <div class="page-header">
+      <button class="back-btn" onclick="showPage('main')">← Back</button>
+      <h1>Emergency Contacts</h1>
+    </div>
+    <p class="page-desc">Save up to 3 trusted people. They'll get your location if you press SOS.</p>
+
+    <div id="contacts-list">
+      <!-- Contact 1 -->
+      <div class="contact-card">
+        <h3>Contact 1</h3>
+        <input type="text" id="name1" placeholder="Name (e.g. Mom)" />
+        <input type="tel" id="phone1" placeholder="Phone with country code (e.g. 919876543210)" />
+      </div>
+      <!-- Contact 2 -->
+      <div class="contact-card">
+        <h3>Contact 2</h3>
+        <input type="text" id="name2" placeholder="Name (e.g. Dad)" />
+        <input type="tel" id="phone2" placeholder="Phone with country code" />
+      </div>
+      <!-- Contact 3 -->
+      <div class="contact-card">
+        <h3>Contact 3</h3>
+        <input type="text" id="name3" placeholder="Name (e.g. Best Friend)" />
+        <input type="tel" id="phone3" placeholder="Phone with country code" />
+      </div>
+    </div>
+
+    <button class="save-btn" onclick="saveContacts()">💾 Save Contacts</button>
+    <p id="save-msg" class="save-msg hidden">✅ Contacts saved!</p>
+  </div>
+
+
+  <!-- ========== FAKE CALL PAGE ========== -->
+  <div id="fake-call-page" class="page hidden">
+    <div class="page-header">
+      <button class="back-btn" onclick="showPage('main')">← Back</button>
+      <h1>Fake Call</h1>
+    </div>
+    <p class="page-desc">Choose who appears to be calling you.</p>
+    <div class="fake-options">
+      <button class="fake-option-btn" onclick="triggerFakeCall('Dad')">
+        <div class="fake-option-icon">👨</div>
+        <div class="fake-option-info">
+          <span class="fake-option-name">Dad</span>
+          <span class="fake-option-sub">Incoming call simulation</span>
+        </div>
+      </button>
+      <button class="fake-option-btn" onclick="triggerFakeCall('Mom')">
+        <div class="fake-option-icon">👩</div>
+        <div class="fake-option-info">
+          <span class="fake-option-name">Mom</span>
+          <span class="fake-option-sub">Incoming call simulation</span>
+        </div>
+      </button>
+      <button class="fake-option-btn" onclick="triggerFakeCall('Police Officer')">
+        <div class="fake-option-icon">👮</div>
+        <div class="fake-option-info">
+          <span class="fake-option-name">Police Officer</span>
+          <span class="fake-option-sub">Incoming call simulation</span>
+        </div>
+      </button>
+      <button class="fake-option-btn" onclick="triggerFakeCall('Best Friend')">
+        <div class="fake-option-icon">👫</div>
+        <div class="fake-option-info">
+          <span class="fake-option-name">Best Friend</span>
+          <span class="fake-option-sub">Incoming call simulation</span>
+        </div>
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ========== FAKE CALL SCREEN (full screen) ========== -->
+  <div id="fake-call-screen" class="hidden">
+    <div class="fake-call-top">
+      <div class="caller-avatar-ring">
+        <div class="caller-avatar">👤</div>
+      </div>
+      <div id="caller-name" class="caller-name">Dad</div>
+      <div class="caller-status" id="caller-status">Incoming call...</div>
+    </div>
+
+    <div class="call-swipe-hint">SafeGuard Fake Call</div>
+
+    <div class="call-actions">
+      <div class="call-action-item">
+        <button class="call-end-btn" onclick="endFakeCall()">📵</button>
+        <span class="call-btn-label">Decline</span>
+      </div>
+      <div class="call-action-item">
+        <button class="call-answer-btn" onclick="answerFakeCall()">📞</button>
+        <span class="call-btn-label">Answer</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ========== SAFE WALK TIMER PAGE ========== -->
+  <div id="timer-page" class="page hidden">
+    <div class="page-header">
+      <button class="back-btn" onclick="showPage('main')">← Back</button>
+      <h1>Safe Walk Timer</h1>
+    </div>
+    <p class="page-desc">Set how long your walk will take. If you don't press "I'm Safe" in time, SOS is triggered automatically.</p>
+
+    <div class="timer-setup" id="timer-setup">
+      <label>Minutes to reach safely:</label>
+      <div class="timer-controls">
+        <button onclick="changeTimer(-5)">−5</button>
+        <span id="timer-display">20</span>
+        <button onclick="changeTimer(5)">+5</button>
+      </div>
+      <button class="start-timer-btn" onclick="startWalkTimer()">🚶 Start Safe Walk</button>
+    </div>
+
+    <div id="timer-running" class="hidden">
+      <div id="timer-countdown" class="big-timer">20:00</div>
+      <button class="safe-btn" onclick="markSafe()">✅ I'm Safe — I Arrived!</button>
+      <button class="cancel-btn" onclick="cancelWalkTimer()">❌ Cancel Timer</button>
+    </div>
+  </div>
+
+
+  <!-- ========== SAFETY TIPS PAGE ========== -->
+  <div id="tips-page" class="page hidden">
+    <div class="page-header">
+      <button class="back-btn" onclick="showPage('main')">← Back</button>
+      <h1>Safety Tips</h1>
+    </div>
+    <div class="tips-list">
+      <div class="tip-card">
+        <h3>🚶 If someone is following you</h3>
+        <p>Change direction suddenly. Enter a crowded shop. Call someone and speak loudly. Don't go home directly — lead them to a police station or public area.</p>
+      </div>
+      <div class="tip-card">
+        <h3>📣 How to attract attention</h3>
+        <p>Shout "FIRE!" — it gets more response than "Help!". Break a window if needed. Use your phone's flashlight to signal.</p>
+      </div>
+      <div class="tip-card">
+        <h3>✊ Self-defence basics</h3>
+        <p>Target sensitive areas: eyes, nose, throat, groin, knees. Use your elbow — it's your strongest weapon. Car keys between fingers can be effective. RUN as soon as you get a chance.</p>
+      </div>
+      <div class="tip-card">
+        <h3>🚗 In a cab or auto</h3>
+        <p>Share your ride details with a contact before getting in. Sit behind the driver. Note the vehicle number. Keep the app tracker on.</p>
+      </div>
+      <div class="tip-card">
+        <h3>🌙 At night</h3>
+        <p>Stay on well-lit streets. Walk confidently and purposefully. Have your phone ready, not in your bag. Trust your instincts — if something feels wrong, it probably is.</p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ========== STEALTH / CALCULATOR MODE ========== -->
+  <div id="stealth-mode" class="hidden">
+    <div class="calc-display">0</div>
+    <div class="calc-grid">
+      <button onclick="calcPress('7')">7</button>
+      <button onclick="calcPress('8')">8</button>
+      <button onclick="calcPress('9')">9</button>
+      <button class="calc-op" onclick="calcPress('/')">÷</button>
+      <button onclick="calcPress('4')">4</button>
+      <button onclick="calcPress('5')">5</button>
+      <button onclick="calcPress('6')">6</button>
+      <button class="calc-op" onclick="calcPress('*')">×</button>
+      <button onclick="calcPress('1')">1</button>
+      <button onclick="calcPress('2')">2</button>
+      <button onclick="calcPress('3')">3</button>
+      <button class="calc-op" onclick="calcPress('-')">−</button>
+      <button onclick="calcPress('0')">0</button>
+      <button onclick="calcPress('.')">.</button>
+      <button class="calc-op calc-sos-trigger" onclick="calcPress('=')">=</button>
+      <button class="calc-op" onclick="calcPress('+')">+</button>
+    </div>
+    <p class="stealth-hint">Tip: Press = five times quickly to activate SOS</p>
+  </div>
+
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('SafeGuard: Service Worker registered ✅'))
+          .catch((e) => console.log('SW error:', e));
+      });
+    }
+  </script>
+</body>
+</html>
